@@ -1,24 +1,26 @@
-import { createBrowserClient } from "@supabase/ssr";
-import { SupabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
-import { NGO } from "@/types/ngo.types";
-import { User } from "@/types/user.types";
-
-export const createClient = async () => {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-};
+// Legacy supabase helper stub — replaced by Mongo API routes.
+// This file provides minimal compatible functions used by older imports.
+import { NGO } from '@/types/ngo.types';
+import { User } from '@/types/user.types';
 
 export const getClient = async () => {
-  return await createClient();
+  // Previously returned a Supabase client. Keep as a noop for compatibility.
+  return null;
 };
 
-export const addUser = async (user: User, client: SupabaseClient | any) => {
-  return await client.from("users").insert(user);
+export const addUser = async (user: User) => {
+  // Forward to new API route
+  return fetch('/api/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(user),
+  });
 };
 
-export const addNgo = async (ngo: NGO, client: SupabaseClient | any) => {
-  return await client.from("ngo").insert(ngo);
+export const addNgo = async (ngo: NGO) => {
+  return fetch('/api/ngos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(ngo),
+  });
 };

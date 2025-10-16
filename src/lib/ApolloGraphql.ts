@@ -33,3 +33,9 @@ export function useApollo(initialState: any) {
   const store = useMemo(() => initializeApollo(initialState), [initialState]);
   return store;
 }
+
+// Backwards-compatible helper used by some services/tests
+export function getClient() {
+  // Returns an Apollo client instance. Tests can mock this function.
+  return initializeApollo();
+}

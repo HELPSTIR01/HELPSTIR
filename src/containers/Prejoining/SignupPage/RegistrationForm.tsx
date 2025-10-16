@@ -6,7 +6,7 @@ import { FormDropdown } from "@/components/FormDropdown/FormDropdown";
 import "./RegistrationForm.scss";
 import Image from "next/image";
 import { SubmitButton } from "@/components/Button/SubmitButton";
-import { addUser, getClient } from "@/helpers.ts/supabase";
+// Using local API route and MongoDB instead of Supabase
 import { User } from "@/types/user.types";
 import Congratulation from "@/containers/congratulation";
 
@@ -57,7 +57,6 @@ export const RegistrationForm = ({ mode }: { mode: string | undefined }) => {
   };
   const [gender, setGender] = useState("");
   const addUserValues = async () => {
-    const client = await getClient();
     const user: User = {
       name: formData.name,
       number: parseInt(`${formData.number}`),
@@ -67,9 +66,19 @@ export const RegistrationForm = ({ mode }: { mode: string | undefined }) => {
       city: formData.city,
       userid: formData.userid,
     };
-    addUser(user, client)
-      .then(() => setStep(2))
-      .catch(console.log);
+
+    try {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user),
+      });
+
+      if (!res.ok) throw new Error(`Failed to save user: ${res.status}`);
+      setStep(2);
+    } catch (err) {
+      console.error(err);
+    }
   };
   const setGenderValue = (e: any) => {
     setGender(e.target.value);

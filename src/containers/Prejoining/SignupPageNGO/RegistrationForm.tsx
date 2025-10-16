@@ -5,7 +5,7 @@ import { FormInput } from "@/components/FormInput/FormInput";
 import "./RegistrationForm.scss";
 import Image from "next/image";
 import { SubmitButton } from "@/components/Button/SubmitButton";
-import { addNgo, getClient } from "@/helpers.ts/supabase";
+// Using local API route and MongoDB instead of Supabase
 import { NGO } from "@/types/ngo.types";
 import Congratulation from "@/containers/congratulation";
 
@@ -79,14 +79,22 @@ export const RegistrationForm: React.FC = () => {
       setErrors(errors);
       return;
     }
-    const client = await getClient();
     const ngo: NGO = {
       ...formData,
     };
 
-    addNgo(ngo, client)
-      .then(() => setStep(2))
-      .catch(console.log);
+    try {
+      const res = await fetch('/api/ngos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ngo),
+      });
+
+      if (!res.ok) throw new Error(`Failed to save ngo: ${res.status}`);
+      setStep(2);
+    } catch (err) {
+      console.error(err);
+    }
   };
   if (step === 0) {
     return (
